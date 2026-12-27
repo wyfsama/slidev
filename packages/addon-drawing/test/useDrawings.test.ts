@@ -900,6 +900,35 @@ describe('useDrawings permissions', () => {
     scope.stop()
   })
 
+  it('clears isDrawing when the drawing layer unmounts mid-stroke', async () => {
+    const { drawings, emitDrauu, scope } = await setup({
+      featureDrawings: true,
+      initialMounted: true,
+    })
+
+    emitDrauu('start')
+    expect(drawings.isDrawing.value).toBe(true)
+
+    // drauu.unmount() removes pointer listeners and emits unmounted, not end.
+    emitDrauu('unmounted')
+    expect(drawings.isDrawing.value).toBe(false)
+
+    scope.stop()
+  })
+
+  it('clears isDrawing when the shared drawings scope is disposed mid-stroke', async () => {
+    const { drawings, emitDrauu, scope } = await setup({
+      featureDrawings: true,
+      initialMounted: true,
+    })
+
+    emitDrauu('start')
+    expect(drawings.isDrawing.value).toBe(true)
+
+    scope.stop()
+    expect(drawings.isDrawing.value).toBe(false)
+  })
+
   it('hydrates drawingEnabled and drawingPinned from localStorage on startup', async () => {
     const { drawings, scope } = await setup({
       featureDrawings: true,

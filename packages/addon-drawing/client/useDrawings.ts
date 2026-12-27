@@ -152,6 +152,9 @@ export const useDrawings = createSharedComposable(() => {
 
   drauu.on('start', () => isDrawing.value = true)
   drauu.on('end', () => isDrawing.value = false)
+  // unmount() drops pointer listeners without emitting 'end', so a stroke
+  // interrupted by a route change would otherwise leave isDrawing stuck true.
+  drauu.on('unmounted', () => isDrawing.value = false)
 
   // Overview shortcuts can close the overview synchronously before this listener runs.
   const modalKeydowns = new WeakSet<KeyboardEvent>()
@@ -223,6 +226,7 @@ export const useDrawings = createSharedComposable(() => {
   window.addEventListener('keydown', onKeydown, false)
 
   onScopeDispose(() => {
+    isDrawing.value = false
     stopPatch?.()
     window.removeEventListener('keydown', onKeydownCapture, true)
     window.removeEventListener('keydown', onKeydown, false)
